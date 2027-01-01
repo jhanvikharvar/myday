@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3e8ff">
+<link rel="manifest" href="manifest.json">
+<title>My Day</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#fdf6ff;color:#4a4560;min-height:100vh;padding:16px 16px 110px}
+h1{font-size:26px;margin:18px 0 4px;color:#6b5b95}
+h2{font-size:16px;margin:18px 0 8px;color:#8a7cb0}
+.sub{color:#9a94b5;font-size:14px;margin-bottom:14px}
+.note{font-size:13px;color:#9a94b5;margin-bottom:10px}
+.missed{background:#ffe3ec;border-left:5px solid #ff9db8;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.missed h3{font-size:15px;color:#d6537a;margin-bottom:6px}
+.missed li{font-size:14px;margin-left:18px;color:#7a4256}
+.missed button{margin-top:8px;background:#fff;border:1px solid #ff9db8;color:#d6537a;border-radius:8px;padding:5px 12px}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px #e9dcff80}
+.item.done{opacity:.5}
+.item.done .name{text-decoration:line-through}
+.item.carried{border-left:5px solid #ffcf99}
+.item.sleep{background:#e6f0ff}
+.item.rem{background:#fff4e0}
+.box{width:28px;height:28px;border-radius:9px;border:2px solid #b8a9e8;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.done .box{background:#a8e6c1;border-color:#a8e6c1}
+.time{font-weight:800;color:#9b8bd0;min-width:56px;font-size:14px}
+.name{flex:1;font-size:16px;font-weight:700}
+.tag{font-size:12px;color:#e0a060;font-weight:600}
+.hrs{font-size:12px;color:#6b8fd0;font-weight:700}
+.del{background:none;border:none;color:#ff9db8;font-size:24px;padding:0 6px}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.row input,.row select,.row textarea{padding:10px;border-radius:12px;border:2px solid #efe6ff;background:#fff;color:#4a4560;font-size:15px;font-family:inherit}
+.row textarea{width:100%;min-height:60px}
+.row input[type=text]{flex:1;min-width:120px}
+.btn{padding:11px 14px;border-radius:12px;border:none;background:#c9b8ff;color:#fff;font-weight:800;font-size:15px}
+.btn.pink{background:#ffb3cc}
+.btn.mint{background:#9fe3c0}
+.btn.blue{background:#a9c8ff}
+.btn.full{width:100%}
+.days{display:flex;gap:6px;margin:12px 0}
+.days button{flex:1;padding:10px 0;border-radius:12px;border:none;background:#f1e9ff;color:#8a7cb0;font-weight:800}
+.days button.on{background:#c9b8ff;color:#fff}
+.seg{display:flex;gap:8px;margin:10px 0}
+.seg button{flex:1;padding:11px;border-radius:12px;border:2px solid #efe6ff;background:#fff;color:#8a7cb0;font-weight:800}
+.seg button.on{background:#c9b8ff;border-color:#c9b8ff;color:#fff}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #efe6ff;padding:10px 12px 24px;display:flex;gap:6px}
+.nav button{flex:1;padding:12px 0;border-radius:12px;border:none;background:#f6f0ff;color:#8a7cb0;font-weight:800;font-size:14px}
+.nav button.on{background:#c9b8ff;color:#fff}
+.reset{margin-top:20px;background:none;border:1px solid #d9ccf5;color:#9a94b5;border-radius:10px;padding:8px 12px}
+.alert{position:fixed;top:0;left:0;right:0;z-index:99;background:#ff9db8;color:#fff;padding:22px 16px;font-size:20px;font-weight:800;text-align:center;display:none}
+.alert.show{display:block;animation:flash 0.8s infinite}
+.alert button{display:block;margin:12px auto 0;background:#fff;color:#d6537a;border:none;border-radius:12px;padding:10px 20px;font-weight:800;font-size:16px}
+@keyframes flash{50%{background:#ffc2d4}}
+.imp{display:flex;gap:6px;margin:10px 0}
+.imp button{flex:1;padding:10px;border-radius:12px;border:2px solid #efe6ff;background:#fff;color:#8a7cb0;font-weight:800}
+.imp button.on.low{background:#bfeee5;border-color:#bfeee5;color:#3d7a68}
+.imp button.on.medium{background:#fbe3a4;border-color:#fbe3a4;color:#8a6a1a}
+.imp button.on.high{background:#ffb3cc;border-color:#ffb3cc;color:#a63a5c}
+.pill{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px;margin-left:6px}
+.pill.low{background:#bfeee5;color:#3d7a68}
+.pill.medium{background:#fbe3a4;color:#8a6a1a}
+.pill.high{background:#ffb3cc;color:#a63a5c}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.cal .hd{text-align:center;font-size:12px;font-weight:800;color:#9b8bd0;padding:4px 0}
+.cal .day{background:#fff;border-radius:10px;min-height:52px;padding:4px;font-size:12px;font-weight:700;color:#6b5b95;display:flex;flex-direction:column;align-items:center}
+.cal .day.empty{background:none}
+.cal .day.today{border:2px solid #c9b8ff}
+.cal .day.sel{background:#f1e9ff}
+.dots{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap;justify-content:center}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot.low{background:#7fd6bd}
+.dot.medium{background:#f2c14e}
+.dot.high{background:#ff7a9c}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.monthbar button{background:#f1e9ff;border:none;border-radius:10px;padding:8px 14px;color:#8a7cb0;font-weight:800;font-size:16px}
+.monthbar div{font-weight:800;color:#6b5b95;font-size:17px}
+</style>
+</head>
+<body>
+<div class="alert" id="alert"></div>
+<div id="pageToday"></div>
+<div id="pageWeek" style="display:none"></div>
+<div id="pageRem" style="display:none"></div>
+<div id="pageCal" style="display:none"></div>
+<div class="nav">
+  <button id="navToday" class="on">Today</button>
+  <button id="navWeek">Weekly</button>
+  <button id="navRem">Reminders</button>
+  <button id="navCal">Calendar</button>
+</div>
+<script>
+var KEY='myday-v3';
+var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var WAKE=240; // 4:00 AM in minutes
+
+// Every task is {id, time:'HH:MM', name, dur: minutes, kind}
+// kind 'sleep' shows hours of sleep before the 4 AM wake-up.
+var COMMON=[
+  ['03:50','Wake up (10 min in bed is ok)',10],
+  ['04:00','Out of bed, bed made',5],
+  ['04:05','Brush teeth',5],
+  ['04:10','Shower',20],
+  ['04:30','Get ready for school (uniform)',30],
+  ['05:00','Pack bag, tidy room a bit',60],
+  ['05:00','Make my own lunch',30],
+  ['06:00','Buffer: catch up on missed stuff or study',60],
+  ['07:00','Leave for school',0],
+  ['14:30','Get changed + lunch, or reset for study',40],
+  ['15:10','Study and revise',120],
+  ['17:30','Dinner',30],
+  ['18:00','Exercise before bed',90],
+  ['20:00','Bed',0,'sleep']
+];
+var uid=1;
+function mk(c,d){return {id:'t'+(uid++)+'_'+d+'_'+Math.floor(Math.random()*1e6),time:c[0],name:c[1],dur:c[2]||0,kind:c[3]||''}}
+function defaultWeek(){
+  var w={};
+  for(var d=0;d<7;d++){w[d]=COMMON.map(function(c){return mk(c,d)})}
+  return w;
+}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function shifted(){return new Date(new Date().getTime()-3.5*3600000)}
+function dayKey(){var t=shifted();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()}
+function todayIdx(){return shifted().getDay()}
+function toMin(t){var p=t.split(':');return +p[0]*60+ +p[1]}
+function toTime(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm}
+function pretty(t){var m=toMin(t),h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h%12;if(h===0)h=12;return h+':'+(mm<10?'0':'')+mm+ap}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+var state=load()||{week:defaultWeek(),day:dayKey(),lastIdx:todayIdx(),done:{},carried:[],missed:[],shift:{},rem:[],fired:{}};
+state.shift=state.shift||{};state.rem=state.rem||[];state.fired=state.fired||{};
+var view='today';
+var editDay=todayIdx();
+
+// Today's tasks with any tuition shift applied to later tasks
+function tasksFor(idx,withShift){
+  var arr=(state.week[idx]||[]).map(function(t){
+    var s=withShift&&state.shift[t.id]?state.shift[t.id]:0;
+    return {id:t.id,time:s?toTime(toMin(t.time)+s):t.time,name:t.name,dur:t.dur,kind:t.kind,shifted:!!s};
+  });
+  arr.sort(function(a,b){return a.time.localeCompare(b.time)});
+  return arr;
+}
+
+function rollover(){
+  var today=dayKey();
+  if(state.day===today)return;
+  var undone=[];
+  tasksFor(state.lastIdx,true).forEach(function(t){
+    if(t.kind!=='sleep'&&!state.done[t.id])undone.push({name:t.name,time:t.time});
+  });
+  state.carried.forEach(function(c){if(!state.done[c.cid])undone.push({name:c.name,time:'--'})});
+  state.missed=undone;
+  state.carried=undone.map(function(u,i){return {cid:'c'+Date.now()+'_'+i,name:u.name,time:u.time}});
+  state.done={};state.shift={};state.fired={};
+  state.day=today;state.lastIdx=todayIdx();
+  save();
+}
+
+// Add a 2 hour tuition after the afternoon reset and push later tasks back
+function addTuition(){
+  var idx=todayIdx();
+  var list=tasksFor(idx,true);
+  var anchor=null;
+  list.forEach(function(t){if(t.name.indexOf('Study and revise')===0&&!anchor)anchor=t});
+  if(!anchor){alert('No study block found to push back.');return}
+  var start=anchor.time;
+  list.forEach(function(t){
+    if(t.time>=start&&t.name!=='Tuition'){state.shift[t.id]=(state.shift[t.id]||0)+120}
+  });
+  state.week[idx].push({id:'tu'+Date.now(),time:start,name:'Tuition',dur:120,kind:'tuition'});
+  // the tuition itself must not be shifted
+  save();render();
+}
+function removeTuition(id){
+  var idx=todayIdx();
+  state.week[idx]=state.week[idx].filter(function(x){return x.id!==id});
+  Object.keys(state.shift).forEach(function(k){
+    state.shift[k]=state.shift[k]-120;
+    if(state.shift[k]<=0)delete state.shift[k];
+  });
+  save();render();
+}
+
+function sleepHours(bedTime){
+  var bed=toMin(bedTime);
+  var mins=(WAKE+1440-bed)%1440;
+  if(bed<WAKE)mins=WAKE-bed;
+  var h=Math.floor(mins/60),m=mins%60;
+  return h+'h'+(m?' '+m+'m':'')+' of sleep';
+}
+
+function itemHtml(key,time,name,opts){
+  var d=!!state.done[key];
+  var cls='item'+(d?' done':'')+(opts.carried?' carried':'')+(opts.kind==='sleep'?' sleep':'');
+  var extra='';
+  if(opts.carried)extra='<div class="tag">carried over</div>';
+  else if(opts.shifted)extra='<div class="tag">pushed back for tuition</div>';
+  if(opts.kind==='sleep')extra+='<div class="hrs">'+sleepHours(time)+' (wake up 4:00am)</div>';
+  var del=opts.kind==='tuition'?'<button class="del" data-tu="'+key+'">&times;</button>':'';
+  return '<div class="'+cls+'" data-k="'+key+'"><div class="box">'+(d?'&#10003;':'')+'</div><div class="time">'+pretty(time)+'</div><div class="name">'+esc(name)+extra+'</div>'+del+'</div>';
+}
+
+function renderToday(){
+  var idx=todayIdx();state.lastIdx=idx;
+  var tasks=tasksFor(idx,true);
+  var n=tasks.filter(function(t){return state.done[t.id]}).length+state.carried.filter(function(c){return state.done[c.cid]}).length;
+  var total=tasks.length+state.carried.length;
+  var h='<h1>'+FULL[idx]+'</h1><div class="sub">'+n+' of '+total+' done</div>';
+  h+='<button class="btn blue full" id="tuBtn">+ Add 2 hour tuition (pushes later stuff back)</button>';
+  if(state.missed.length){
+    h+='<div class="missed" style="margin-top:12px"><h3>Not done yesterday</h3><ul>'+state.missed.map(function(x){return '<li>'+esc(x.name)+'</li>'}).join('')+'</ul><button id="dismiss">Dismiss</button></div>';
+  }
+  h+='<div style="height:12px"></div>';
+  tasks.forEach(function(t){h+=itemHtml(t.id,t.time,t.name,{kind:t.kind,shifted:t.shifted})});
+  state.carried.forEach(function(c){h+=itemHtml(c.cid,c.time==='--'?'00:00':c.time,c.name,{carried:true})});
+  var el=document.getElementById('pageToday');
+  el.innerHTML=h;
+  document.getElementById('tuBtn').onclick=addTuition;
+  var dm=document.getElementById('dismiss');
+  if(dm)dm.onclick=function(){state.missed=[];save();render()};
+  var dels=el.querySelectorAll('[data-tu]');
+  for(var j=0;j<dels.length;j++){dels[j].onclick=function(e){e.stopPropagation();removeTuition(this.getAttribute('data-tu'))}}
+  var items=el.querySelectorAll('.item');
+  for(var i=0;i<items.length;i++){
+    items[i].onclick=function(){var k=this.getAttribute('data-k');state.done[k]=!state.done[k];save();render()};
+  }
+}
+</script>
+<script>
+// ---------- Weekly plan ----------
+function renderWeek(){
+  var h='<h1>Weekly plan</h1><div class="note">Pick a day, then add or remove tasks. Today updates straight away.</div><div class="days">';
+  DAYS.forEach(function(n,i){h+='<button data-d="'+i+'" class="'+(i===editDay?'on':'')+'">'+n+'</button>'});
+  h+='</div>';
+  h+='<div class="row"><input type="time" id="newTime" value="15:00"><input type="text" id="newName" placeholder="New task, e.g. Cheerleading"></div>';
+  h+='<div class="row"><input type="number" id="newDur" placeholder="Minutes" value="60" style="width:100px"><button class="btn" id="addBtn" style="flex:1">Add to '+FULL[editDay]+'</button></div>';
+  h+='<div class="row"><select id="copyFrom">'+FULL.map(function(n,i){return '<option value="'+i+'">'+n+'</option>'}).join('')+'</select><button class="btn pink" id="copyBtn" style="flex:1">Copy that day to '+FULL[editDay]+'</button></div>';
+  tasksFor(editDay,false).forEach(function(t){
+    h+='<div class="item"><div class="time">'+pretty(t.time)+'</div><div class="name">'+esc(t.name)+'</div><button class="del" data-id="'+t.id+'">&times;</button></div>';
+  });
+  h+='<button class="reset" id="resetBtn">Reset everything to the starting schedule</button>';
+  var el=document.getElementById('pageWeek');
+  el.innerHTML=h;
+  var db=el.querySelectorAll('.days button');
+  for(var i=0;i<db.length;i++){db[i].onclick=function(){editDay=+this.getAttribute('data-d');renderWeek()}}
+  var dels=el.querySelectorAll('.del');
+  for(var j=0;j<dels.length;j++){
+    dels[j].onclick=function(){
+      var id=this.getAttribute('data-id');
+      state.week[editDay]=state.week[editDay].filter(function(x){return x.id!==id});
+      save();renderWeek();
+    };
+  }
+  document.getElementById('addBtn').onclick=function(){
+    var n=document.getElementById('newName').value.trim();
+    var t=document.getElementById('newTime').value||'00:00';
+    var d=+document.getElementById('newDur').value||0;
+    if(!n)return;
+    state.week[editDay].push({id:'t'+Date.now(),time:t,name:n,dur:d,kind:''});
+    save();renderWeek();
+  };
+  document.getElementById('copyBtn').onclick=function(){
+    var from=+document.getElementById('copyFrom').value;
+    if(from===editDay)return;
+    state.week[editDay]=state.week[from].map(function(x,i){return {id:'t'+Date.now()+'_'+i,time:x.time,name:x.name,dur:x.dur,kind:x.kind}});
+    save();renderWeek();
+  };
+  document.getElementById('resetBtn').onclick=function(){
+    if(confirm('Reset the whole weekly plan to the starting schedule?')){
+      state.week=defaultWeek();state.done={};state.carried=[];state.missed=[];state.shift={};
+      save();render();
+    }
+  };
+}
+
+// ---------- Reminders ----------
+var remType='school';
+var remImp='medium';
+var ORDER={high:0,medium:1,low:2};
+function dueText(r){
+  if(!r.due)return '';
+  return new Date(r.due).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+}
+function renderRem(){
+  var h='<h1>Reminders</h1><div class="note">Add something, pick when, and it will alert you.</div>';
+  h+='<div class="seg"><button id="segSchool" class="'+(remType==='school'?'on':'')+'">School</button><button id="segNormal" class="'+(remType==='normal'?'on':'')+'">Normal</button></div>';
+  if(remType==='school'){
+    h+='<div class="row"><input type="text" id="rSubject" placeholder="Subject (e.g. Maths)"></div>';
+    h+='<div class="row"><input type="text" id="rTitle" placeholder="What is it? (e.g. Homework)"></div>';
+  } else {
+    h+='<div class="row"><input type="text" id="rTitle" placeholder="What do you need to do?"></div>';
+  }
+  h+='<div class="note">'+(remType==='school'?'Due date and time':'Remind me at')+'</div>';
+  h+='<div class="row"><input type="datetime-local" id="rDue" style="flex:1"></div>';
+  h+='<div class="note">Importance</div><div class="imp">'+['low','medium','high'].map(function(l){return '<button data-imp="'+l+'" class="'+l+(remImp===l?' on':'')+'">'+l.charAt(0).toUpperCase()+l.slice(1)+'</button>'}).join('')+'</div>';
+  h+='<div class="row"><textarea id="rNotes" placeholder="Notes (optional, leave blank and I will schedule it for you)"></textarea></div>';
+  h+='<button class="btn mint full" id="rAdd">Add reminder</button>';
+  var list=state.rem.slice().sort(function(a,b){return (a.due||'z').localeCompare(b.due||'z')});
+  h+='<h2>Coming up</h2>';
+  if(!list.length)h+='<div class="note">Nothing yet.</div>';
+  list.forEach(function(r){
+    var title=(r.type==='school'&&r.subject?r.subject+': ':'')+r.title;
+    h+='<div class="item rem'+(r.done?' done':'')+'" data-r="'+r.id+'"><div class="box">'+(r.done?'&#10003;':'')+'</div><div class="name">'+esc(title)+'<span class="pill '+(r.imp||'medium')+'">'+(r.imp||'medium')+'</span><div class="tag">'+esc(dueText(r))+(r.auto?' (auto scheduled)':'')+'</div>'+(r.notes?'<div class="note" style="margin:4px 0 0">'+esc(r.notes)+'</div>':'')+'</div><button class="del" data-rd="'+r.id+'">&times;</button></div>';
+  });
+  var el=document.getElementById('pageRem');
+  el.innerHTML=h;
+  document.getElementById('segSchool').onclick=function(){remType='school';renderRem()};
+  document.getElementById('segNormal').onclick=function(){remType='normal';renderRem()};
+  document.getElementById('rAdd').onclick=addRem;
+  var ib=el.querySelectorAll('[data-imp]');
+  for(var q=0;q<ib.length;q++){ib[q].onclick=function(){remImp=this.getAttribute('data-imp');renderRem()}}
+  var its=el.querySelectorAll('.item');
+  for(var i=0;i<its.length;i++){
+    its[i].onclick=function(){
+      var id=this.getAttribute('data-r');
+      state.rem.forEach(function(r){if(r.id===id)r.done=!r.done});
+      save();renderRem();
+    };
+  }
+  var ds=el.querySelectorAll('[data-rd]');
+  for(var j=0;j<ds.length;j++){
+    ds[j].onclick=function(e){
+      e.stopPropagation();
+      var id=this.getAttribute('data-rd');
+      state.rem=state.rem.filter(function(r){return r.id!==id});
+      save();renderRem();
+    };
+  }
+}
+function addRem(){
+  var title=document.getElementById('rTitle').value.trim();
+  if(!title)return;
+  var subject=remType==='school'?document.getElementById('rSubject').value.trim():'';
+  var due=document.getElementById('rDue').value;
+  var notes=document.getElementById('rNotes').value.trim();
+  var auto=false;
+  if(!due){
+    // No time given: schedule it for the free buffer time at 6:00 tomorrow-ish
+    var d=new Date();
+    if(d.getHours()>=6)d.setDate(d.getDate()+1);
+    d.setHours(6,0,0,0);
+    var pad=function(n){return (n<10?'0':'')+n};
+    due=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T06:00';
+    auto=true;
+  }
+  state.rem.push({id:'r'+Date.now(),type:remType,subject:subject,title:title,due:due,notes:notes,auto:auto,imp:remImp,done:false});
+  save();renderRem();
+  askNotify();
+}
+
+// ---------- Calendar ----------
+var calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel=null;
+function ymd(y,m,d){return y+'-'+(m+1<10?'0':'')+(m+1)+'-'+(d<10?'0':'')+d}
+function remsOn(key){
+  return state.rem.filter(function(r){return r.due&&r.due.slice(0,10)===key}).sort(function(a,b){
+    return (ORDER[a.imp||'medium']-ORDER[b.imp||'medium'])||a.due.localeCompare(b.due);
+  });
+}
+function renderCal(){
+  var first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate();
+  var names=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var now=new Date(),todayKey=ymd(now.getFullYear(),now.getMonth(),now.getDate());
+  var h='<h1>Calendar</h1><div class="monthbar"><button id="calPrev">&lsaquo;</button><div>'+names[calM]+' '+calY+'</div><button id="calNext">&rsaquo;</button></div><div class="cal">';
+  DAYS.forEach(function(d){h+='<div class="hd">'+d.charAt(0)+'</div>'});
+  for(var i=0;i<first.getDay();i++)h+='<div class="day empty"></div>';
+  for(var d=1;d<=days;d++){
+    var key=ymd(calY,calM,d),list=remsOn(key).filter(function(r){return !r.done});
+    h+='<div class="day'+(key===todayKey?' today':'')+(key===calSel?' sel':'')+'" data-day="'+key+'">'+d+'<div class="dots">'+list.slice(0,4).map(function(r){return '<span class="dot '+(r.imp||'medium')+'"></span>'}).join('')+'</div></div>';
+  }
+  h+='</div>';
+  h+='<div class="note">Dots show reminders due. Pink is high, yellow is medium, green is low.</div>';
+  if(calSel){
+    var L=remsOn(calSel);
+    h+='<h2>Due on '+calSel+'</h2>';
+    if(!L.length)h+='<div class="note">Nothing due.</div>';
+    L.forEach(function(r){
+      var t=(r.type==='school'&&r.subject?r.subject+': ':'')+r.title;
+      h+='<div class="item rem'+(r.done?' done':'')+'"><div class="name">'+esc(t)+'<span class="pill '+(r.imp||'medium')+'">'+(r.imp||'medium')+'</span><div class="tag">'+esc(dueText(r))+'</div>'+(r.notes?'<div class="note" style="margin:4px 0 0">'+esc(r.notes)+'</div>':'')+'</div></div>';
+    });
+  }
+  h+='<h2>Most important coming up</h2>';
+  var up=state.rem.filter(function(r){return !r.done&&r.due&&(r.imp==='high')}).sort(function(a,b){return a.due.localeCompare(b.due)}).slice(0,5);
+  if(!up.length)h+='<div class="note">No high importance reminders.</div>';
+  up.forEach(function(r){
+    var t=(r.type==='school'&&r.subject?r.subject+': ':'')+r.title;
+    h+='<div class="item rem"><div class="name">'+esc(t)+'<span class="pill high">high</span><div class="tag">'+esc(dueText(r))+'</div></div></div>';
+  });
+  var el=document.getElementById('pageCal');
+  el.innerHTML=h;
+  document.getElementById('calPrev').onclick=function(){calM--;if(calM<0){calM=11;calY--}renderCal()};
+  document.getElementById('calNext').onclick=function(){calM++;if(calM>11){calM=0;calY++}renderCal()};
+  var dd=el.querySelectorAll('[data-day]');
+  for(var j=0;j<dd.length;j++){dd[j].onclick=function(){calSel=this.getAttribute('data-day');renderCal()}}
+}
+
+// ---------- Loud alerts ----------
+function askNotify(){
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+}
+function beep(){
+  try{
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    for(var i=0;i<4;i++){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='square';o.frequency.value=880;
+      g.gain.value=0.4;
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+i*0.35);o.stop(ctx.currentTime+i*0.35+0.2);
+    }
+  }catch(e){}
+}
+function fireAlert(text,key){
+  if(state.fired[key])return;
+  state.fired[key]=true;save();
+  var a=document.getElementById('alert');
+  a.innerHTML=esc(text)+'<button id="okAlert">OK</button>';
+  a.className='alert show';
+  document.getElementById('okAlert').onclick=function(){a.className='alert'};
+  if(navigator.vibrate)navigator.vibrate([400,150,400,150,400,150,800]);
+  beep();
+  try{
+    if('Notification' in window&&Notification.permission==='granted'){
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(reg){reg.showNotification(text,{vibrate:[400,150,400,150,800],requireInteraction:true,tag:key})});
+      } else {new Notification(text)}
+    }
+  }catch(e){}
+}
+function checkAlerts(){
+  var now=new Date();
+  var nowStr=toTime(now.getHours()*60+now.getMinutes());
+  // schedule items
+  tasksFor(todayIdx(),true).forEach(function(t){
+    if(t.kind!=='sleep'&&!state.done[t.id]&&t.time===nowStr)fireAlert(pretty(t.time)+': '+t.name,'s'+t.id+state.day);
+    if(t.kind==='sleep'&&t.time===nowStr)fireAlert('Time for bed. '+sleepHours(t.time),'s'+t.id+state.day);
+  });
+  // reminders
+  state.rem.forEach(function(r){
+    if(r.done||!r.due)return;
+    if(new Date(r.due).getTime()<=now.getTime()&&!state.fired['r'+r.id]){
+      fireAlert('Reminder: '+(r.subject?r.subject+' - ':'')+r.title,'r'+r.id);
+    }
+  });
+}
+
+// ---------- Navigation ----------
+function render(){
+  rollover();
+  document.getElementById('pageToday').style.display=view==='today'?'block':'none';
+  document.getElementById('pageWeek').style.display=view==='week'?'block':'none';
+  document.getElementById('pageRem').style.display=view==='rem'?'block':'none';
+  document.getElementById('pageCal').style.display=view==='cal'?'block':'none';
+  document.getElementById('navCal').className=view==='cal'?'on':'';
+  document.getElementById('navToday').className=view==='today'?'on':'';
+  document.getElementById('navWeek').className=view==='week'?'on':'';
+  document.getElementById('navRem').className=view==='rem'?'on':'';
+  if(view==='today')renderToday();
+  else if(view==='week')renderWeek();
+  else if(view==='cal')renderCal();
+  else renderRem();
+}
+document.getElementById('navCal').onclick=function(){view='cal';render()};
+document.getElementById('navToday').onclick=function(){view='today';render()};
+document.getElementById('navWeek').onclick=function(){view='week';editDay=todayIdx();render()};
+document.getElementById('navRem').onclick=function(){view='rem';render();askNotify()};
+setInterval(function(){checkAlerts();if(view==='today')render()},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){render();checkAlerts()}});
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+render();
+checkAlerts();
+</script>
+</body>
+</html>
